@@ -421,11 +421,17 @@
 #rail-nav { padding-top: 10px; padding-bottom: 4px; }
 #rail-nav > #rail { padding-top: 24px; }
 
+/* Its icons stand 12px off the panel's sides, as on the web. Discord lays every row out 72px wide from the inside of the panel's left border, so the rows are 64px (the icon's 40 and 12 twice) and the panel is those and its borders. `max-width` leaves the short divider alone. Discord starts an open folder's servers 12px left of its 48px box; here they start 8px left of it. */
+#rail-nav { width: 68px; }
+#rail-list > div, #rail-list > div > div:not([id]) { max-width: 64px; }
+#home, #guild, #folder, #rail-add, #rail-discover { width: 64px; }
+#folder-items { left: 4px; }
+
 /* The fade Discord draws at the bottom of the rail. */
 #rail-nav > div:nth-child(4) { display: none; }
 
-/* Channel sidebar. Discord runs it to the bottom under its floating user panel with a height of its own, and clips it to that slot. As an absolute box inside the slot it stops where the rail does, above the user panel (60px, the input's height too, so the bottoms line up, and the 12px gap). It starts 12px into the slot for the gap to the rail, so the rail keeps its 72px and its icons stay centered. Its width is whatever the user dragged it to; `width: auto` lets `right` apply. */
-#sidebar-nav { position: absolute; top: 10px; bottom: 72px; left: 12px; right: 0; width: auto; height: auto; }
+/* Channel sidebar. Discord runs it to the bottom under its floating user panel with a height of its own, and clips it to that slot. As an absolute box inside the slot it stops where the rail does, above the user panel (60px, the input's height too, so the bottoms line up, and the 12px gap). Its slot starts 73px in whatever the rail's width, so 7px more leaves the 12px gap. Its width is whatever the user dragged it to; `width: auto` lets `right` apply. */
+#sidebar-nav { position: absolute; top: 10px; bottom: 72px; left: 7px; right: 0; width: auto; height: auto; }
 
 /* Discord's own frame around the channel list's slot: a border on its left and top, painted by #app-body itself, which would show in the gap. */
 #app-body > ::box { border-width: 0; }
