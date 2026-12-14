@@ -81,3 +81,15 @@
         position: static;
     }
 }
+
+/* The loader's shine is decoration: stop it when animations are off or reduced motion is requested. */
+@container body style(--animations: off) {
+    .content_oDjP9R::before {
+        animation: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .content_oDjP9R::before {
+        animation: none;
+    }
+}

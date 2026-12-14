@@ -1,0 +1,2 @@
+# LF everywhere, so the concatenated build is byte-identical on every platform
+* text=auto eol=lf

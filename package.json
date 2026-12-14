@@ -3,7 +3,7 @@
 	"version": "2.1.0",
 	"scripts": {
 		"build": "node scripts/build.js",
-		"verify-theme-imports": "node scripts/verify-theme-imports.js",
+		"verify-theme": "node scripts/verify-theme.js",
 		"dev": "node scripts/dev.js",
 		"serve": "node scripts/serve.js",
 		"screenshot": "node scripts/screenshot-flavors.js",
@@ -11,6 +11,9 @@
 	},
 	"author": "refact0r",
 	"license": "MIT",
+	"engines": {
+		"node": ">=22"
+	},
 	"devDependencies": {
 		"chokidar": "^3.6.0",
 		"dotenv": "^16.4.5"

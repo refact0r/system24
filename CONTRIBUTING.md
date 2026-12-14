@@ -25,10 +25,10 @@ The GitHub Actions check rebuilds the theme and compares it with the committed C
 ```sh
 npm run build
 git diff --exit-code -- build/system24.css
-npm run verify-theme-imports
+npm run verify-theme
 ```
 
-The import check covers the main theme file and every standalone flavor.
+`verify-theme` checks that the main theme file and every flavor start with the build import and declare the same public variables as `theme/system24.theme.css` (and `src/main.css`), and that every CSS file has balanced braces, strings and comments. The workflow also lists classes missing from Discord Canary in its run summary, without failing.
 
 ## publish a release
 

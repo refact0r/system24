@@ -36,9 +36,9 @@ jobs:
       - name: Rebuild the theme after selector updates
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
         run: npm run build
-      - name: Check the installable theme imports
+      - name: Check the theme files
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
-        run: npm run verify-theme-imports
+        run: npm run verify-theme
       - name: Report classes missing from Discord Canary
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
         continue-on-error: true

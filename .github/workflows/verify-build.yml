@@ -21,5 +21,15 @@ jobs:
         run: npm run build
       - name: Check the committed CSS
         run: git diff --exit-code -- build/system24.css
-      - name: Check the installable theme imports
-        run: npm run verify-theme-imports
+      - name: Check the theme files
+        run: npm run verify-theme
+      # Informational: the class list comes from a community mirror and Canary runs ahead of Stable,
+      # so missing classes are reported in the run summary without failing the build.
+      - name: Report classes missing from Discord Canary
+        continue-on-error: true
+        run: |
+          {
+            echo '```'
+            npm run --silent check-classes -- --canary || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

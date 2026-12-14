@@ -259,6 +259,18 @@ body {
     }
 }
 
+/* The loader's shine is decoration: stop it when animations are off or reduced motion is requested. */
+@container body style(--animations: off) {
+    .content_oDjP9R::before {
+        animation: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .content_oDjP9R::before {
+        animation: none;
+    }
+}
+
 /* colors.css */
 @container root style(--colors: on) {
     #app-mount .wrapper_XpIUHy,
@@ -573,20 +585,26 @@ body {
         right: -4px;
         border: 2px solid var(--background-base-lower);
     }
+    /* Status colors match Discord's own fills: the SVG status (rect fill) and the newer avatar's inline
+       background-color (same colors as rgb()). */
     .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#45a366'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style='background-color: rgb(69, 163, 102);'])::after {
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(69, 163, 102)'])::after {
         background: var(--online-2) !important;
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#da3e44'])::after {
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#da3e44'])::after,
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(218, 62, 68)'])::after {
         background: var(--dnd-2) !important;
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#ffc04e'])::after {
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#ffc04e'])::after,
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(255, 192, 78)'])::after {
         background: var(--idle-2) !important;
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#84858d'])::after {
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#84858d'])::after,
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(132, 133, 141)'])::after {
         background: var(--offline-2) !important;
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#9147ff'])::after {
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#9147ff'])::after,
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(145, 71, 255)'])::after {
         background: var(--streaming-2);
     }
 
@@ -807,6 +825,28 @@ body {
         --s24-cell-1: 100%;
         --s24-cell-2: 100%;
         --s24-cell-3: 100%;
+    }
+    .radioIndicator_oJuRbG {
+        transition: none;
+    }
+}
+
+/* Same as reduced motion: Midnight's --animations option also covers System24's own motion. */
+@container body style(--animations: off) {
+    .wrapper_XpIUHy::after,
+    .wrapper_XpIUHy:has(> .svg_XpIUHy > g)::before,
+    .wrapper_XpIUHy:has(> .svg_XpIUHy > g mask > rect[width='25'])::after {
+        transition: none;
+    }
+    .wrapper_XpIUHy:has(> .svg_XpIUHy > g mask > rect[width='25'])::before {
+        transition: none;
+        animation: none;
+        --s24-cell-1: 100%;
+        --s24-cell-2: 100%;
+        --s24-cell-3: 100%;
+    }
+    .radioIndicator_oJuRbG {
+        transition: none;
     }
 }
 

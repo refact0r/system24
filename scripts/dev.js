@@ -21,7 +21,11 @@ function processFiles() {
         const theme = buildCombinedTheme();
         for (const outputPath of outputPaths) {
             fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-            fs.writeFileSync(outputPath, theme);
+            // temp file + rename, as in cdp.mjs: Vencord watches the themes directory, and an in-place
+            // overwrite fires no directory event (no hot reload) while a rename does
+            const tmpPath = path.join(path.dirname(outputPath), '.theme-dev.tmp');
+            fs.writeFileSync(tmpPath, theme);
+            fs.renameSync(tmpPath, outputPath);
             console.log(`Updated ${outputPath}`);
         }
     } catch (error) {
