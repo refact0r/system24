@@ -1,6 +1,6 @@
 {
 	"name": "systemtheme",
-	"version": "2.2.0",
+	"version": "2.3.0",
 	"scripts": {
 		"build": "node scripts/build.js",
 		"verify-theme": "node scripts/verify-theme.js",
