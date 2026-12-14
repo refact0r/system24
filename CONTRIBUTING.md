@@ -28,14 +28,14 @@ git diff --exit-code -- build/system24.css
 npm run verify-theme
 ```
 
-`verify-theme` checks that the main theme file and every flavor start with the build import and declare the same public variables as `theme/system24.theme.css` (and `src/main.css`), and that every CSS file has balanced braces, strings and comments. The workflow also lists classes missing from Discord Canary in its run summary, without failing.
+`verify-theme` checks that the main theme file and every flavor start with the build import and declare the same public variables as `theme/system24.theme.css` (and `src/main.css`), that every CSS file has balanced braces, strings and comments, and that every `@version` header matches `package.json` and every jsDelivr link to this repository uses its major version (`@2`). The workflow also lists classes missing from Discord Canary in its run summary, without failing.
 
 ## publish a release
 
 Theme files import the build through jsDelivr's `@2` version range (`theme.config.js`), which serves the newest `v2.x.y` tag. A commit on `main` reaches users only once a tag points at it, and jsDelivr can take up to a day to pick up a new tag. To publish:
 
 1. Make sure `main` passes the build check above.
-2. Bump the version in `package.json` and in the `@version` header of `theme/system24.theme.css` and every flavor, then commit.
+2. Bump the version in `package.json` and in the `@version` header of `theme/system24.theme.css` and every flavor, run `npm run verify-theme` (it fails on any header you missed), then commit.
 3. Tag that commit and push the tag:
 
 ```sh
@@ -43,7 +43,7 @@ git tag -a v2.1.1 -m "v2.1.1"
 git push origin v2.1.1
 ```
 
-To roll back, publish a new patch version that reverts the bad change; do not move or delete a published tag. A change that breaks the public variables or the import needs a new major version, and the `@2` in `theme.config.js` and the theme files moves with it.
+To roll back, publish a new patch version that reverts the bad change; do not move or delete a published tag. A change that breaks the public variables or the import needs a new major version, and the `@2` in `theme.config.js`, the theme files, `src/` and the README moves with it; `verify-theme` lists any link left behind.
 
 ## update midnight
 

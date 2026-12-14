@@ -1,7 +1,9 @@
 /* Checks the theme files that CI cannot see by rebuilding:
  *   - every installable theme file starts with exactly one build import (config.buildImport);
  *   - the defaults file and every theme file declare the same public variables as the base theme;
- *   - every CSS source and theme file has balanced braces, brackets, parentheses, strings and comments.
+ *   - every CSS source and theme file has balanced braces, brackets, parentheses, strings and comments;
+ *   - every theme file's @version matches package.json, and every jsDelivr link to this repository
+ *     (the build import, fonts, images) uses package.json's major version as its range.
  * Exits 1 when any check fails. */
 
 const fs = require('node:fs');
@@ -82,20 +84,46 @@ function checkSyntax(file, text) {
     }
 }
 
+const { version } = JSON.parse(read('package.json'));
+const major = version.split('.')[0];
+// The repository part of the build import, e.g. "gh/owner/repo@"; links to it must use the major version range.
+const cdnRepo = config.buildImport.match(/\/(gh\/[^/@]+\/[^/@]+@)/)?.[1];
+
+function checkVersion(file, source) {
+    const declared = source.match(/@version\s+(\S+)/)?.[1];
+    if (declared !== version) fail(`${file} declares @version ${declared ?? '(none)'}, package.json has ${version}`);
+}
+
+function checkCdnRange(file, source) {
+    if (!cdnRepo) return;
+    for (const match of source.matchAll(new RegExp(`${cdnRepo.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^/'"\\s)]+)`, 'g'))) {
+        if (match[1] !== major) {
+            fail(`${file}:${lineAt(source, match.index)} links ${cdnRepo}${match[1]}; expected @${major} (package.json ${version})`);
+        }
+    }
+}
+
 const baseVariables = publicVariables(read(config.baseFile));
 checkVariables(config.defaultsFile, baseVariables, publicVariables(read(config.defaultsFile)));
 for (const file of entryPoints) {
     const source = read(file);
     checkImport(file, source);
+    checkVersion(file, source);
     if (file !== config.baseFile) checkVariables(file, baseVariables, publicVariables(source));
 }
-for (const file of [...sources, ...entryPoints]) checkSyntax(file, read(file));
+for (const file of [...sources, ...entryPoints]) {
+    const source = read(file);
+    checkSyntax(file, source);
+    checkCdnRange(file, source);
+}
+checkCdnRange('README.md', read('README.md'));
 
 if (failed) {
     process.exitCode = 1;
 } else {
     console.log(
-        `Verified ${entryPoints.length} theme entry points (build import, ${baseVariables.size} public variables) ` +
-            `and the syntax of ${sources.length + entryPoints.length} CSS files.`,
+        `Verified ${entryPoints.length} theme entry points (build import, version ${version}, ` +
+            `${baseVariables.size} public variables) and the syntax and @${major} links of ` +
+            `${sources.length + entryPoints.length} CSS files.`,
     );
 }
