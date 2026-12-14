@@ -1,7 +1,7 @@
 module.exports = {
     baseFile: 'theme/system24.theme.css',
     buildFile: 'build/system24.css',
-    buildImport: "@import url('https://cdn.jsdelivr.net/gh/aflbos/system24@main/build/system24.css');",
+    buildImport: "@import url('https://cdn.jsdelivr.net/gh/aflbos/system24@2/build/system24.css');",
     displayName: 'system24',
     sourceFiles: [
         'main.css',

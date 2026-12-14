@@ -7,28 +7,57 @@ on:
   repository_dispatch:
     types: [update_class]
 
+# Selector updates come from an external changelist, so they are proposed as a pull request
+# for review instead of being committed to main (which jsDelivr serves to users).
+permissions: {}
+
 jobs:
   classUpdate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
-      - uses: actions/checkout@v6
+      # Third-party actions are pinned to full commit SHAs; the comment names the tag.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - id: update-src
-        uses: refact0r/class-update@v3
+        uses: refact0r/class-update@91c225aaafcf7f7bc7032a8855d65eca05a6952b # v3
         with:
           folder: src
           ext: css
           diff: https://raw.githubusercontent.com/SyndiShanX/Update-Classes/main/Changes.txt
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
         with:
           node-version: '24'
+      # A pull request opened with GITHUB_TOKEN does not trigger other workflows,
+      # so the checks from verify-build.yml run here too.
       - name: Rebuild the theme after selector updates
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
         run: npm run build
-      - uses: EndBug/add-and-commit@v10
+      - name: Check the installable theme imports
+        if: ${{ steps.update-src.outputs.totalChanges > 0 }}
+        run: npm run verify-theme-imports
+      - name: Report classes missing from Discord Canary
+        if: ${{ steps.update-src.outputs.totalChanges > 0 }}
+        continue-on-error: true
+        run: |
+          {
+            echo '```'
+            npm run --silent check-classes -- --canary || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         if: ${{ steps.update-src.outputs.totalChanges > 0 }}
         with:
-          default_author: github_actions
-          message: "chore: update classes >_<"
-          fetch: true
+          branch: chore/update-classes
+          delete-branch: true
+          commit-message: "chore: update classes >_<"
+          title: "chore: update Discord classes"
+          body: |
+            Automated selector update from the external class changelist
+            (${{ steps.update-src.outputs.totalChanges }} replacements).
+
+            Review before merging: merged changes reach every user through the CDN.
+            The run summary lists classes still missing from Discord Canary.

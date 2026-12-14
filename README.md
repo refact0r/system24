@@ -16,7 +16,7 @@ a customizable, tui-style discord theme. inspired by [spicetify text theme](http
 
 ### install through link
 
-add `https://cdn.jsdelivr.net/gh/aflbos/system24@main/build/system24.css` to your theme import links. you will need to copy the theme variables to your quickcss in order to customize the theme.
+add `https://cdn.jsdelivr.net/gh/aflbos/system24@2/build/system24.css` to your theme import links. you will need to copy the theme variables to your quickcss in order to customize the theme.
 
 ## flavors
 

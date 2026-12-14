@@ -30,6 +30,21 @@ npm run verify-theme-imports
 
 The import check covers the main theme file and every standalone flavor.
 
+## publish a release
+
+Theme files import the build through jsDelivr's `@2` version range (`theme.config.js`), which serves the newest `v2.x.y` tag. A commit on `main` reaches users only once a tag points at it, and jsDelivr can take up to a day to pick up a new tag. To publish:
+
+1. Make sure `main` passes the build check above.
+2. Bump the version in `package.json` and in the `@version` header of `theme/system24.theme.css` and every flavor, then commit.
+3. Tag that commit and push the tag:
+
+```sh
+git tag -a v2.1.1 -m "v2.1.1"
+git push origin v2.1.1
+```
+
+To roll back, publish a new patch version that reverts the bad change; do not move or delete a published tag. A change that breaks the public variables or the import needs a new major version, and the `@2` in `theme.config.js` and the theme files moves with it.
+
 ## update midnight
 
 System24 imports Midnight's built stylesheet by commit in `src/main.css`. To update it, choose the upstream commit that matches the published Midnight stylesheet, verify the commit-pinned URL serves that CSS, then update the import and regenerate the System24 build. Check the theme against the Discord build you use before publishing the update.

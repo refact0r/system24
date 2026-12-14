@@ -8,7 +8,8 @@
  *
  * Default source is a mirror of itmesarah/DiscordClasses (the original GitHub repo was removed in Nov 2026).
  * Accepts the DiscordClasses format ({ module: { key: "class" } }) or
- * sadan's dump format ({ module: { class_names: [{ value }] } }). Exits 1 when dead classes are found. */
+ * sadan's dump format ({ module: { class_names: [{ value }] } }). Exits 1 when dead classes are found, 2 when the
+ * class list looks older than the theme (more than half of its classes missing) or cannot be loaded. */
 
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +21,8 @@ const STABLE_SOURCE = `${MIRROR}/stableclasses.json`;
 const CANARY_SOURCE = `${MIRROR}/canaryclasses.json`;
 const CACHE_FILE = path.join(root, '.theme-dev', 'classes.json');
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+// above this share of missing classes the snapshot, not the theme, is out of date
+const STALE_RATIO = 0.5;
 // Discord's hashed class names: readable name, underscore, 6-char hash. The hash was hex until Nov 2026
 // (listItem__650eb, grabber_ec237e) and is now base64-ish (container_idTHId, chatHeaderBar_By_-nl).
 const CLASS_PATTERN = /\.(-?[A-Za-z_][\w-]*?_[\w-]{6})(?![\w-])/g;
@@ -75,7 +78,8 @@ function usedClasses() {
 }
 
 async function main() {
-    const live = classesFrom(await loadSource());
+    const data = await loadSource();
+    const live = classesFrom(data);
     const byName = new Map();
     for (const name of live) {
         const key = readableName(name);
@@ -86,6 +90,19 @@ async function main() {
     const used = usedClasses();
     const dead = used.filter((use) => !live.has(use.name));
     const deadNames = [...new Set(dead.map((use) => use.name))];
+    const checked = new Set(used.map((use) => use.name)).size;
+
+    // A snapshot older than the theme's selectors (e.g. a mirror still on the previous hash format) reports
+    // nearly everything as dead. That says nothing about the theme, so stop instead of listing false positives.
+    if (checked >= 10 && deadNames.length / checked > STALE_RATIO) {
+        const build = data.channel ? ` (${Object.entries(data.channel).map(([name, id]) => `${name} ${id}`).join(', ')})` : '';
+        console.error(
+            `${deadNames.length} of ${checked} classes are missing from the class list${build}: it is probably older than ` +
+                `the theme's selectors. Try \`--canary\`, \`--refresh\`, or \`--source <url-or-path>\` with a current snapshot.`,
+        );
+        process.exitCode = 2;
+        return;
+    }
     const report = deadNames.map((name) => ({
         name,
         uses: dead.filter((use) => use.name === name).map(({ file, line, text }) => ({ file, line, text })),
@@ -93,9 +110,9 @@ async function main() {
     }));
 
     if (flag('--json')) {
-        console.log(JSON.stringify({ checked: new Set(used.map((use) => use.name)).size, dead: report }, null, 2));
+        console.log(JSON.stringify({ checked, dead: report }, null, 2));
     } else {
-        console.log(`${new Set(used.map((use) => use.name)).size} Discord classes checked, ${report.length} not found in the current client.`);
+        console.log(`${checked} Discord classes checked, ${report.length} not found in the current client.`);
         for (const entry of report) {
             const count = entry.sameName.length;
             const hint = count === 0 ? 'no current class with this name'
