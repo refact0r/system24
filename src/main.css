@@ -7,7 +7,7 @@
     font-weight: 400;
     src:
         local('asciid'),
-        url('https://refact0r.github.io/system24/assets/asciid.woff') format('woff');
+        url('https://cdn.jsdelivr.net/gh/aflbos/system24@2/assets/asciid.woff') format('woff');
 }
 
 body {
@@ -163,12 +163,16 @@ body {
     --purple-5: oklch(55% 0.12 310);
 }
 
+/* Deliberate overrides of midnight, applied whatever --colors is set to. */
+/* main background: --background-base-low instead of midnight's --bg-3 */
 .bg_Fd0FEH {
     background: var(--background-base-low);
 }
+/* vc and forum/thread chat: midnight sets no background here */
 .container_FrbQJp {
     background-color: var(--background-base-low);
 }
+/* user panel buttons */
 .container_g6VwXp {
     padding: 8px;
 }

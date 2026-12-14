@@ -1,7 +1,6 @@
+/* --label-color and --label-font-weight are public options, defaulted in main.css */
 body {
-    --label-color: var(--text-muted);
     --label-hover-color: var(--brand-360);
-    --label-font-weight: 500;
 }
 
 @property --panel-labels {
@@ -65,7 +64,7 @@ body {
     .content_z_gUBg > .membersWrap_86es0b::after {
         content: 'members';
     }
-    .container_zrUwGA > .container_ybUK7Z:after {
+    .container_zrUwGA > .container_ybUK7Z::after {
         content: 'friends';
     }
     .peopleColumn_zrUwGA::after {

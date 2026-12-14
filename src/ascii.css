@@ -53,8 +53,9 @@
         50% {
             background-position: 100% 50%;
         }
+        /* jump back off-screen so the shine restarts from the other side */
         50.0001% {
-            background-position: -100%, 50%;
+            background-position: -100% 50%;
         }
         100% {
             background-position: 0% 50%;
@@ -75,7 +76,7 @@
     }
     .content_oDjP9R::before {
         display: block;
-        content: url('https://raw.githubusercontent.com/refact0r/system24/refs/heads/main/assets/cats.gif');
+        content: url('https://cdn.jsdelivr.net/gh/aflbos/system24@2/assets/cats.gif');
     }
     .text_oDjP9R {
         position: static;

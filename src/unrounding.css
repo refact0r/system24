@@ -77,27 +77,32 @@
         right: -4px;
         border: 2px solid var(--background-base-lower);
     }
-    /* Status colors match Discord's own fills: the SVG status (rect fill) and the newer avatar's inline
-       background-color (same colors as rgb()). */
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#45a366'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(69, 163, 102)'])::after {
-        background: var(--online-2) !important;
+    /* One status map for both avatar markups. The colors are Discord's own: the SVG status rect's fill,
+       and the same colors as rgb() in the newer avatar's inline background-color. --s24-status also
+       colors the typing indicator below. */
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#45a366']),
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(69, 163, 102)']) {
+        --s24-status: var(--online-2);
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#da3e44'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(218, 62, 68)'])::after {
-        background: var(--dnd-2) !important;
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#da3e44']),
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(218, 62, 68)']) {
+        --s24-status: var(--dnd-2);
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#ffc04e'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(255, 192, 78)'])::after {
-        background: var(--idle-2) !important;
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#ffc04e']),
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(255, 192, 78)']) {
+        --s24-status: var(--idle-2);
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#84858d'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(132, 133, 141)'])::after {
-        background: var(--offline-2) !important;
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#84858d']),
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(132, 133, 141)']) {
+        --s24-status: var(--offline-2);
     }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#9147ff'])::after,
-    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(145, 71, 255)'])::after {
-        background: var(--streaming-2);
+    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#9147ff']),
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style*='rgb(145, 71, 255)']) {
+        --s24-status: var(--streaming-2);
+    }
+    .wrapper_XpIUHy:has(> .svg_XpIUHy > g > rect)::after,
+    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5)::after {
+        background: var(--s24-status) !important;
     }
 
     .lowerBadge_hqZPsU {
@@ -202,29 +207,15 @@
     .svg_XpIUHy > rect,
     .svg_XpIUHy > circle,
     .svg_XpIUHy > g,
-    .svg_XpIUHy rect[mask='url(#:rhi:)'],
+    /* any masked status rect; Discord's mask ids come from React's useId and change between builds */
+    .svg_XpIUHy rect[mask],
     .avatar_TBNqol .status_PlwcO5 {
         display: none;
     }
 
     /* Typing indicator: while someone types, Discord morphs the status into a 25px-wide pill with dots
        (DM list, member list). The pill is hidden with the rest of the status above; turn the square
-       status into a TUI loader instead. */
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#45a366']) {
-        --s24-status: var(--online-2);
-    }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#da3e44']) {
-        --s24-status: var(--dnd-2);
-    }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#ffc04e']) {
-        --s24-status: var(--idle-2);
-    }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#84858d']) {
-        --s24-status: var(--offline-2);
-    }
-    .wrapper_XpIUHy:has(> .svg_XpIUHy rect[fill='#9147ff']) {
-        --s24-status: var(--streaming-2);
-    }
+       status into a TUI loader instead, in the status color (--s24-status, set above). */
     /* Leaving: the cells fade out first, then the frame shrinks back into the status square. */
     .wrapper_XpIUHy::after {
         transition:
