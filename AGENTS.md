@@ -13,6 +13,7 @@ A TUI-style CSS theme for Discord built on top of [midnight](https://github.com/
   - `unrounding.css` — square corners, avatars, and status indicators.
 - `theme/system24.theme.css` — main user-facing theme file and public variables.
 - `theme/flavors/` — standalone palette variants that import the same System24 build.
+- `phoenix/` — the Discord Phoenix version for Sunbird (`system24.theme.css`, its fonts, install notes). A standalone file in Sunbird's theme syntax: not built from `src/`, not layered on midnight, not touched by the build or the class updater.
 - `build/system24.css` — generated from `src/*.css` by the build tooling, committed to git, and imported by user theme files. **Don't hand-edit.**
 - `scripts/theme.config.js` — System24-specific paths, import, name, and explicit source order used by the shared dev tooling.
 - `scripts/build.js` — deterministic compiler (`npm run build`); `dev.js` and `serve.js` both use it.
