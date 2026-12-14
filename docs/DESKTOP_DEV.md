@@ -49,7 +49,9 @@ node scripts/cdp.mjs key Escape                     # key press to the page
 - Measure in a separate `eval` from the `apply`. In the same breath, the layout can still be the old one.
 - Selectors, boxes and `--clip` are in CSS px. Vesktop's zoom is the maintainer's setting; `shot`, `hover` and
   `mouse` convert for it.
-- `shot` needs macOS `sips` and ImageMagick (`magick`). `nav` uses Vencord's router.
+- `shot` needs ImageMagick (`magick`) only to crop to a selector or `--clip`, or to downscale a capture wider than
+  `--width`. `nav` uses Vencord's router.
+- Commands fail after 60s instead of hanging, and with a message when the debug port or the page goes away.
 
 ## Working in the maintainer's client
 

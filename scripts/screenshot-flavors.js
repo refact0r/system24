@@ -1,5 +1,6 @@
 // Generates screenshots of every theme flavor by swapping the active Vesktop
-// theme file (Vencord hot-reloads it), then capturing the Vesktop window.
+// theme file (Vencord hot-reloads it), then capturing the Vesktop window
+// (macOS, with the window frame) or its page over CDP (elsewhere, no frame).
 //
 // Usage: npm run screenshot [-- <filter>...]
 //   <filter>  only shoot themes whose output name contains a filter substring
@@ -10,15 +11,19 @@
 //   SCREENSHOT_THEME_PATH  theme file to overwrite (default: first DEV_OUTPUT_PATH entry in .env)
 //   SCREENSHOT_OUTPUT_DIR  where to save pngs (default: assets/flavors)
 //   SCREENSHOT_DELAY_MS    wait between writing the theme and capturing (default: 2500)
-//   SCREENSHOT_APP_NAME    app to activate/capture (default: Vesktop)
+//   SCREENSHOT_APP_NAME    app to activate/capture (default: Vesktop; macOS only)
+//   CDP_PORT               debug port of the client (default: 9229; other platforms only)
 //
 // The original theme file is restored when the run finishes or is interrupted.
-// macOS only (uses screencapture + a Swift CGWindowList helper).
+// macOS uses screencapture + a Swift CGWindowList helper and sips. Other platforms
+// capture over CDP (scripts/cdp.mjs), so Vesktop must run with --remote-debugging-port
+// (see docs/DESKTOP_DEV.md); nothing else needs installing.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { pathToFileURL } = require('url');
 
 const { buildSource, config, root } = require('./build');
 
@@ -31,6 +36,7 @@ const thumbsDir = path.join(outputDir, 'thumbs');
 const thumbWidth = 1512;
 const baseName = path.basename(config.baseFile).replace(/\.theme\.css$/, '');
 const flavorsDir = path.join(root, path.dirname(config.baseFile), 'flavors');
+const macOS = process.platform === 'darwin';
 
 const themePath =
     process.env.SCREENSHOT_THEME_PATH ||
@@ -88,6 +94,21 @@ function getWindowId() {
     return out;
 }
 
+// Page capture over CDP: a PNG at the window's resolution, and a JPEG thumbnail at most thumbWidth wide.
+async function captureCdp(cdp, evaluate, outPath, thumbPath) {
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    const png = Buffer.from(data, 'base64');
+    fs.writeFileSync(outPath, png);
+    const width = png.readUInt32BE(16); // PNG IHDR
+    const thumb = { format: 'jpeg', quality: 85 };
+    if (width > thumbWidth) {
+        const viewport = await evaluate(cdp, '({ width: innerWidth, height: innerHeight })');
+        thumb.clip = { x: 0, y: 0, ...viewport, scale: thumbWidth / width };
+    }
+    const { data: jpeg } = await cdp.send('Page.captureScreenshot', thumb);
+    fs.writeFileSync(thumbPath, Buffer.from(jpeg, 'base64'));
+}
+
 function compileFlavor(flavorPath, compiledSource) {
     const flavor = fs.readFileSync(flavorPath, 'utf8');
     const matches = flavor.split(config.buildImport).length - 1;
@@ -135,15 +156,30 @@ async function main() {
 
     fs.mkdirSync(outputDir, { recursive: true });
     fs.mkdirSync(thumbsDir, { recursive: true });
-    activateApp();
-    await sleep(1000);
-    let windowId = getWindowId();
+    let windowId;
+    let cdp;
+    let evaluate;
+    if (macOS) {
+        activateApp();
+        await sleep(1000);
+        windowId = getWindowId();
+    } else {
+        const cdpModule = await import(pathToFileURL(path.join(__dirname, 'cdp.mjs')).href);
+        cdp = await cdpModule.connect();
+        evaluate = cdpModule.evaluate;
+    }
 
     try {
         for (const { name, file } of themes) {
             const outPath = path.join(outputDir, `${name}.png`);
+            const thumbPath = path.join(thumbsDir, `${name}.jpg`);
             writeTheme(compileFlavor(file, compiledSource));
             await sleep(delayMs);
+            if (!macOS) {
+                await captureCdp(cdp, evaluate, outPath, thumbPath);
+                console.log(`Captured ${path.relative(root, outPath)}`);
+                continue;
+            }
             try {
                 execFileSync('screencapture', ['-o', '-x', `-l${windowId}`, outPath]);
             } catch {
@@ -154,7 +190,6 @@ async function main() {
                 execFileSync('screencapture', ['-o', '-x', `-l${windowId}`, outPath]);
             }
             // smaller jpeg copies keep the README's flavor grid fast to load
-            const thumbPath = path.join(thumbsDir, `${name}.jpg`);
             execFileSync(
                 'sips',
                 ['-s', 'format', 'jpeg', '-s', 'formatOptions', '85', '-Z', `${thumbWidth}`, outPath, '--out', thumbPath],
@@ -163,6 +198,7 @@ async function main() {
             console.log(`Captured ${path.relative(root, outPath)}`);
         }
     } finally {
+        cdp?.close();
         restore();
     }
 }
