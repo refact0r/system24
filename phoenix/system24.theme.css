@@ -358,6 +358,7 @@
 #rail-nav > #rail,
 #member-list-aside,
 #forum-page,
+#thread-header,
 #friends-tab-panel,
 #friends-active-now,
 #dm-profile-aside,
@@ -378,7 +379,8 @@
 #friends-active-now,
 #channel-header,
 #member-list-aside,
-#forum-page {
+#forum-page,
+#thread-header {
   background: var(--system24-border);
   border-color: transparent;
   border-top-width: 0;
@@ -389,7 +391,8 @@
 #friends-active-now::before,
 #channel-header::before,
 #member-list-aside::before,
-#forum-page::before {
+#forum-page::before,
+#thread-header::before {
   content: "";
   position: absolute;
   inset: 2px 0 0 0;
@@ -400,7 +403,8 @@
 #friends-active-now:hover,
 #channel-header:hover,
 #member-list-aside:hover,
-#forum-page:hover { background: var(--system24-accent-2); }
+#forum-page:hover,
+#thread-header:hover { background: var(--system24-accent-2); }
 
 /* Square corners on everything else that is painted as a box (buttons, inputs, rows, badges, status dots): system24's "unrounding". */
 #root::box { border-radius: 0; }
@@ -467,6 +471,9 @@
 #member-list-aside { width: auto; margin-left: 11px; }
 /* The forum sits lower than the chat by the content's top margin; placed in its slot, it starts 12px under the header and keeps its bottom. */
 #forum-page { position: absolute; top: -7px; bottom: 0; left: 0; right: 0; width: auto; height: auto; }
+/* A thread or forum post open beside the chat: its header and chat become panels with the 12px gap, like the channel's. Its slot (no ID) paints the panel color and stands 1px inside the content's edges, and 9px off the forum; without its padding and with 4px on the left, the panels line up with the rest. The slot and the pane would clip the header's label. */
+#app-body > div > div > div > div:not([id]) > div:not([id]):nth-child(2) { background: transparent; padding: 0 0 0 4px; border-width: 0; overflow: visible; }
+#thread-pane { gap: 12px; overflow: visible; }
 /* It and the forum sit lower than the chat by the content's top margin, as the Friends header does. */
 #member-list-aside { margin-top: -7px; }
 
@@ -501,6 +508,7 @@
 #channel-header::after,
 #member-list-aside::after,
 #forum-page::after,
+#thread-header::after,
 #chat-pane::after,
 #composer-area::after {
   position: absolute;
@@ -521,7 +529,8 @@
 #friends-active-now::after,
 #channel-header::after,
 #member-list-aside::after,
-#forum-page::after { left: 6px; }
+#forum-page::after,
+#thread-header::after { left: 6px; }
 #sidebar-nav::after { content: "channels"; top: 0; }
 #user-panels::after { content: "user"; top: -10px; left: 6px; }
 #friends-header::after { content: "friends"; }
@@ -531,6 +540,7 @@
 #member-list-aside::after { content: "members"; }
 #chat-pane::after { content: "chat"; }
 #forum-page::after { content: "forum"; }
+#thread-header::after { content: "thread"; }
 #composer-area::after { content: "input"; }
 
 /* The row and the frames around the content cut what is inside them at their edges, which is where the top row's panels begin. Their labels reach 6px above. */
