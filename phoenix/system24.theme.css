@@ -404,11 +404,11 @@
 /* Discord's top bar stays (Windows puts its window buttons in it), on the backdrop. */
 #title-bar { background: transparent; border-width: 0; }
 
-/* 12px around everything and between the rail, the channel list and the content, which are one row. Below the top bar the panels start 10px down, leaving room for their labels: Discord clips the channel list to its slot, so its panel starts 10px into it, and the rail and the content come down the same 10px. */
+/* 12px around everything and between the rail, the channel list and the content, which are one row. Below the top bar the panels start 7px down, leaving room for their labels: Discord clips the channel list to its slot, which begins 1px below the row, so its panel starts 6px into it, and the rail and the content come down 7px; the channels label then just clears the clip. */
 #app-body { padding-left: 12px; padding-right: 12px; padding-bottom: 12px; }
 
 /* Server rail. Discord sizes its slot from the window's height, not the body's, so it runs on behind the user panel and cannot be resized; the panel is drawn on the inner element and its padding ends it level with the channel list, 12px above the user panel. Its first icon stands 12px off the top, as off the sides. */
-#rail-nav { padding-top: 10px; padding-bottom: 34.25px; }
+#rail-nav { padding-top: 7px; padding-bottom: 34.25px; }
 #rail-nav > #rail { padding-top: 12px; }
 
 /* Its icons stand 12px off the panel's sides, as on the web. Discord lays every row out 72px wide from the inside of the panel's left border, so the rows are 64px (the icon's 40 and 12 twice) and the panel is those and its borders. `max-width` leaves the short divider alone. Discord starts an open folder's servers 12px left of its 48px box; here they start 8px left of it. */
@@ -420,10 +420,10 @@
 /* The fade Discord draws at the bottom of the rail. */
 #rail-nav > div:nth-child(4) { display: none; }
 /* The layer the rail's scrollbar is drawn on covers all of #rail-nav, past the panel drawn on #rail; this keeps it inside the panel and clear of its corners. */
-#rail-nav > div:nth-child(3) { top: 14px; bottom: 40px; right: 4px; }
+#rail-nav > div:nth-child(3) { top: 11px; bottom: 40px; right: 4px; }
 
 /* Channel sidebar. Discord runs its slot to the bottom under its floating user panel, and pads the list (#channels) by the panel's height, so the list ends above the panel in every state: idle, in a call, with a quest card. As an absolute box near the slot's bottom, the list ends 12px above the panel, level with the rail. Its slot starts 73px in whatever the rail's width, so 7px more leaves the 12px gap; the 12px to the chat comes off its right (a margin on the content area is laid out twice for two frames after a channel switch). Its width is whatever the user dragged it to; `width: auto` lets `right` apply. */
-#sidebar-nav { position: absolute; top: 9px; bottom: 16.25px; left: 7px; right: 12px; width: auto; height: auto; }
+#sidebar-nav { position: absolute; top: 6px; bottom: 16.25px; left: 7px; right: 12px; width: auto; height: auto; }
 
 /* Discord's own frame around the channel list's slot: a border on its left and top, painted by #app-body itself, which would show in the gap. */
 #app-body > ::box { border-width: 0; }
@@ -446,7 +446,7 @@
 #user-panels > div, #user-panels > div[id]:not(#account-row) > div { margin-right: -4px; }
 
 /* Content area: the wrappers that painted one flat background become transparent; the 12px between them and the channel list is taken off the list (`right` on #sidebar-nav), since a margin here is laid out twice for two frames after each channel switch; and the column holding the header and the chat row gets the 12px between them. */
-#app-body > div > div:not([id]) { background: transparent; border-width: 0; margin-top: 10px; }
+#app-body > div > div:not([id]) { background: transparent; border-width: 0; margin-top: 7px; }
 #app-body > div > div:not([id]) > div:not([id]):nth-child(1) { background: transparent; gap: 12px; }
 
 /* The DM profile stands 12px off the chat. */
@@ -454,8 +454,8 @@
 
 /* The member list's slot stands 1px off the chat; 11px more makes the 12px gap, and `width: auto` keeps its right edge at the window's padding. */
 #member-list-aside { width: auto; margin-left: 11px; }
-/* It also sits 10px lower than the chat, as the Friends header does. */
-#member-list-aside { margin-top: -10px; }
+/* It also sits lower than the chat by the content's top margin, as the Friends header does. */
+#member-list-aside { margin-top: -7px; }
 
 /* Chat and input as two panels (system24's "separated" chat bar). chat-pane is a column: the message list (child 2) becomes one panel and the input's wrapper (child 3), which Discord pulls 16px up over the list, sits 12px below it. The list's panel has no ID, so it cannot have a hover border (`:hover` goes on a container with an ID); the input's is drawn on the box inside `#composer-area`, whose label then cuts its border. */
 #chat-pane > div:nth-child(2) { background: var(--system24-bg-4); border: 2px solid var(--system24-border); }
@@ -475,8 +475,8 @@
 
 /* Friends page: header, people column and Active Now as panels. */
 #friends-main, #friends-main > div:nth-child(2) { background: transparent; }
-/* The Friends header sits 10px lower than the channel header; this lines them up. */
-#friends-header { height: 49px; margin-top: -10px; margin-bottom: 12px; }
+/* The Friends header sits lower than the channel header by the content's top margin; this lines them up. */
+#friends-header { height: 49px; margin-top: -7px; margin-bottom: 12px; }
 #friends-active-now { margin-left: 12px; }
 
 /* Panel labels: system24's names on the panels' top borders, each on a patch of the background that cuts the line. A label is the last child of a container with an ID and stands 8px above and 8px right of the panel's corner: `left` counts from inside the side border, where the panel has one. They are a setting (`@param`). The server rail has none: the window's traffic lights sit on that corner. */
@@ -517,7 +517,7 @@
 #chat-pane::after { content: "chat"; }
 #composer-area::after { content: "input"; }
 
-/* The row and the frames around the content cut what is inside them at their edges, which is where the top row's panels begin. Their labels reach 10px above. */
+/* The row and the frames around the content cut what is inside them at their edges, which is where the top row's panels begin. Their labels reach 6px above. */
 #app-body > div, #app-body > div > div:not([id]), #app-body > div > div:not([id]) > div:not([id]):nth-child(1) { overflow: visible; }
 
 /* APP tag in the member list and OFFICIAL tag in the DM list: accent with dark text. */
