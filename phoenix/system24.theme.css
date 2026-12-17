@@ -356,7 +356,6 @@
 
 /* The panel look: every region is its own square panel with a 2px outline that turns accent under the pointer. */
 #rail-nav > #rail,
-#sidebar-nav,
 #member-list-aside,
 #friends-tab-panel,
 #friends-active-now,
@@ -374,8 +373,7 @@
   border-color: var(--system24-accent-2);
 }
 
-/* The outline of a panel with a label. GPUI paints a border over its element's children, and a label is one of them, so a real top border would run through the text. Here the outline is the panel's own background in the border color, showing under a clear border and above a first child that fills the rest, and the label cuts it. */
-#sidebar-nav,
+/* The outline of a panel with a label (the channel list is drawn on its own, below). GPUI paints a border over its element's children, and a label is one of them, so a real top border would run through the text. Here the outline is the panel's own background in the border color, showing under a clear border and above a first child that fills the rest, and the label cuts it. */
 #friends-header,
 #friends-tab-panel,
 #friends-active-now,
@@ -386,7 +384,6 @@
   border-top-width: 0;
   padding-top: 2px;
 }
-#sidebar-nav::before,
 #friends-header::before,
 #friends-tab-panel::before,
 #friends-active-now::before,
@@ -397,7 +394,6 @@
   inset: 2px 0 0 0;
   background: var(--system24-bg-4);
 }
-#sidebar-nav:hover,
 #friends-header:hover,
 #friends-tab-panel:hover,
 #friends-active-now:hover,
@@ -429,33 +425,41 @@
 
 /* The fade Discord draws at the bottom of the rail. */
 #rail-nav > div:nth-child(4) { display: none; }
+/* The layer the rail's scrollbar is drawn on covers all of #rail-nav, past the panel drawn on #rail; this keeps it inside the panel and clear of its corners. */
+#rail-nav > div:nth-child(3) { top: 14px; bottom: 10px; right: 4px; }
 
-/* Channel sidebar. Discord runs it to the bottom under its floating user panel with a height of its own, and clips it to that slot. As an absolute box inside the slot it stops where the rail does, above the user panel (60px, the input's height too, so the bottoms line up, and the 12px gap). Its slot starts 73px in whatever the rail's width, so 7px more leaves the 12px gap. Its width is whatever the user dragged it to; `width: auto` lets `right` apply. */
-#sidebar-nav { position: absolute; top: 10px; bottom: 72px; left: 7px; right: 0; width: auto; height: auto; }
+/* Channel sidebar. Discord runs its slot to the bottom under its floating user panel, and pads the list (#channels) by the panel's height, so the list ends above the panel in every state: idle, in a call, with a quest card. As an absolute box near the slot's bottom, the list ends 12px above the panel, level with the rail. Its slot starts 73px in whatever the rail's width, so 7px more leaves the 12px gap; the 12px to the chat comes off its right (a margin on the content area is laid out twice for two frames after a channel switch). Its width is whatever the user dragged it to; `width: auto` lets `right` apply. */
+#sidebar-nav { position: absolute; top: 10px; bottom: 15px; left: 7px; right: 12px; width: auto; height: auto; }
 
 /* Discord's own frame around the channel list's slot: a border on its left and top, painted by #app-body itself, which would show in the gap. */
 #app-body > ::box { border-width: 0; }
 
-#sidebar-nav > #channels { padding-bottom: 0; }
+/* The panel is drawn in two halves, since the sidebar runs on below the list. The top half is an added box over the sidebar's upper half, behind the header, the banner and the top of the list; the bottom half is the list's own box, which covers the top half's open end and ends with the list. The sidebar keeps a transparent border, so the halves line up with its edges. The label sits on the top half's line, since that is a sibling painted before it. There is no hover outline: a rule cannot reach both halves. */
+#sidebar-nav { background: transparent; border: 2px solid transparent; border-radius: 0; }
+#sidebar-nav::before { content: ""; position: absolute; top: -2px; left: -2px; right: -2px; height: 50%; background: var(--system24-bg-4); border: 2px solid var(--system24-border); border-bottom-width: 0; }
+#sidebar-nav > #channels { margin-left: -2px; margin-right: -2px; }
+#sidebar-nav > #channels > div { background: var(--system24-bg-4); border: 2px solid var(--system24-border); border-top-width: 0; }
+/* Discord pads the DM list 4px less than a server's, so it moves up by that; its top border takes the place of the line under the search bar it now covers. */
+#sidebar-nav > #channels > #dm-list-box { position: relative; top: -4px; border-top-width: 2px; }
 
 /* At the top of the list the header row is the fourth layer; this removes Discord's own light line along its top. */
 #sidebar-nav > div > div:nth-child(4) { border-top-width: 0; }
 
-/* User panel: under the rail and the channel list, placed by Discord inside the body's padding. Discord sizes it from the channel list too, but ends it 16px short of the list. So the panel is drawn by an added first child, which reaches 16px further and follows the list when it is resized, in place of the frame Discord outlines it with; the account row widens the same 16px. The panel keeps a border of its own, unseen: Discord sizes the rail's slot from it. `:hover` goes on a container with an ID, so this frame has no hover border. */
-#user-panels { left: 0; bottom: 0; background: transparent; border: 2px solid transparent; }
-#user-panels::before { content: ""; position: absolute; inset: -2px -18px -2px -2px; background: var(--system24-bg-4); border: 2px solid var(--system24-border); border-radius: 0; }
-#user-panels > div:nth-child(1) { display: none; }
-#user-panels > #account-row { margin-right: -16px; }
+/* User panel: under the rail and the channel list, placed by Discord 8px inside the body's padding, which `left` and `bottom` take back. Discord sizes it from the channel list too, but ends it 16px short of the list's slot, which is 12px wider than the list. So the panel is drawn by an added first child, which reaches 4px further and follows the list when it is resized, in place of the frame Discord outlines it with (the quest banner's wrapper, or on older builds an unnamed child); what it holds widens the same 4px, the quest banner's card too. The panel keeps a border of its own, unseen: Discord sizes the rail's slot from it. `:hover` goes on a container with an ID, so this frame has no hover border. */
+#user-panels { left: -8px; bottom: -8px; background: transparent; border: 2px solid transparent; }
+#user-panels::before { content: ""; position: absolute; inset: -2px -6px -2px -2px; background: var(--system24-bg-4); border: 2px solid var(--system24-border); border-radius: 0; }
+#user-panels > div:not(#account-row) { border-width: 0; }
+#user-panels > div, #user-panels > div[id]:not(#account-row) > div { margin-right: -4px; }
 
-/* Content area: the wrappers that painted one flat background become transparent; the outer one stands 12px off the channel list, and the column holding the header and the chat row gets the 12px between them. */
-#app-body > div > div:not([id]) { background: transparent; border-width: 0; margin-left: 12px; margin-top: 10px; }
+/* Content area: the wrappers that painted one flat background become transparent; the 12px between them and the channel list is taken off the list (`right` on #sidebar-nav), since a margin here is laid out twice for two frames after each channel switch; and the column holding the header and the chat row gets the 12px between them. */
+#app-body > div > div:not([id]) { background: transparent; border-width: 0; margin-top: 10px; }
 #app-body > div > div:not([id]) > div:not([id]):nth-child(1) { background: transparent; gap: 12px; }
 
 /* The DM profile stands 12px off the chat. */
 #side-panel-dm-profile { margin-left: 12px; }
 
-/* The member list's slot already stands 12px off the chat, and Discord sizes the panel 12px past the window's padding, which cut off its right border. `width: auto` lets the margin take it back. */
-#member-list-aside { width: auto; margin-right: 12px; }
+/* The member list's slot stands 1px off the chat; 11px more makes the 12px gap, and `width: auto` keeps its right edge at the window's padding. */
+#member-list-aside { width: auto; margin-left: 11px; }
 /* It also sits 10px lower than the chat, as the Friends header does. */
 #member-list-aside { margin-top: -10px; }
 
@@ -511,7 +515,7 @@
 #friends-active-now::after,
 #channel-header::after,
 #member-list-aside::after { left: 6px; }
-#sidebar-nav::after { content: "channels"; }
+#sidebar-nav::after { content: "channels"; top: -10px; }
 #user-panels::after { content: "user"; top: -10px; left: 6px; }
 #friends-header::after { content: "friends"; }
 #friends-tab-panel::after { content: "list"; }
@@ -529,8 +533,11 @@
 #member-app-tag svg, #dm-official svg { color: var(--system24-text-0); }
 
 /* New-messages bar: a full-width accent strip 8px below the top of the chat, as in system24. */
+/* The banner over the server a newcomer must finish joining ("You must complete a few more steps…"): a panel with the 12px gap under it, its left edge in line with the channel list's (which stands that far into its slot). Its container has no place or ID, so the rule names the component that renders it. */
+PendingGuildMemberNotice > div { border: 2px solid var(--system24-border); margin-bottom: 12px; margin-left: 7.5px; width: auto; flex-shrink: 1; min-width: 0; }
+
 #new-messages-bar-controls { top: 8px; }
-#new-messages-bar-frame { background: var(--system24-accent-3); border-radius: 0; }
+#new-messages-bar-controls::box { background: var(--system24-accent-3); border-radius: 0; }
 #mark-as-read:hover { background: var(--system24-accent-4); }
 
 /* The theme's `white` is dark (it sits on accent fills). The server name over a banner uses it too and has to stay light. */
