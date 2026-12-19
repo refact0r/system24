@@ -23,6 +23,7 @@
  * @param labels switch on panel labels
  */
 :root {
+  --radius-scale: 0;
   --activity-timebar-progress-background: var(--param-accent_2);
   --app-frame-background: var(--param-bg_3);
   --app-frame-border: var(--param-border)33;
@@ -338,7 +339,6 @@
   --system24-text-0: var(--param-bg_4);
   --system24-text-1: var(--param-text_1);
   --system24-text-3: var(--param-text_3);
-  --system24-text-5: var(--param-text_5);
   --system24-bg-3: var(--param-bg_3);
   --system24-bg-4: var(--param-bg_4);
   --system24-border: var(--param-border)33;
@@ -519,7 +519,7 @@
   padding: 0 4px;
   background: var(--system24-bg-4);
   opacity: var(--param-labels);
-  color: var(--system24-text-5);
+  color: inherit;
   font-family: "DM Mono";
   font-size: 16px;
   font-weight: 500;
@@ -563,3 +563,160 @@ PendingGuildMemberNotice > div { border: 2px solid var(--system24-border); margi
 /* The theme's `white` is dark (it sits on accent fills). The server name over a banner uses it too and has to stay light. */
 #guild-header > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) #mana-text { color: var(--system24-text-1); }
 #guild-header > div:nth-child(3) svg { color: var(--system24-text-1); }
+
+/* The rules below override the geometry above for the current Sunbird build on Windows: 1dpx borders, panel labels on the elements the build renders, hover layers that clear on fast exits, and hit areas calibrated to the current window and zoom. */
+#app-body { padding: 5px 12px 12px 17px; }
+#app-body > div:not([id]),
+#app-body > div:not([id]) > div:not([id]),
+#app-body > div:not([id]) > div:not([id]) > div:not([id]) { background: transparent; }
+
+/* The title bar paints the top edge behind the label and keeps Inbox and Help reachable. */
+/* shortcut: left follows the current sidebar width, recalibrate if the channel list is resized. */
+#workspace > #app-title {
+  position: absolute; top: 12px; left: 391px; right: 12px; height: 51px; width: auto;
+  padding: 0; margin: 0; overflow: visible; border-width: 1dpx 0 0; border-color: var(--system24-border);
+}
+#workspace > #app-title:hover { border-color: var(--system24-accent-2); }
+#title-bar { height: 0; padding: 0; margin: 0; border-width: 0; overflow: visible; position: relative; background: transparent; }
+#title-bar #nav-back, #title-bar #nav-forward { display: none; }
+#title-bar #inbox { position: absolute; top: -14px; right: 30px; width: 24px; height: 44px; }
+#title-bar #*-trigger { position: absolute; top: 12px; right: -9px; width: 24px; height: 44px; }
+#window-controls { height: 72px; padding-right: 24px; align-items: center; }
+#win-minimize:hover, #win-maximize:hover { background: var(--system24-accent-2)66; }
+#channel-header, #friends-header {
+  min-height: 51px; padding-right: 196px; padding-top: 1dpx;
+  background: transparent; border: 1dpx solid var(--system24-border); border-top-width: 0;
+}
+#channel-header:hover, #friends-header:hover { background: transparent; border-color: var(--system24-accent-2); }
+#channel-header::before, #friends-header::before { height: 0; }
+
+/* GPUI paints borders over children. Use an inset fill so labels break the top line. */
+#channel-header, #friends-header, #friends-tab-panel,
+#friends-active-now, #thread-header, #forum-page, #sidebar-nav, #user-panels,
+#composer-scroller { color: var(--param-text_5); }
+#channel-header:hover, #friends-header:hover,
+#friends-tab-panel:hover, #friends-active-now:hover, #thread-header:hover, #forum-page:hover,
+#sidebar-nav:hover, #user-panels:hover, #composer-scroller:hover {
+  color: var(--system24-accent-2);
+}
+#member-list-aside, #friends-tab-panel, #friends-active-now, #thread-header, #forum-page,
+#sidebar-nav, #user-panels, #chat-messages-document, #composer-scroller {
+  border: 1dpx solid transparent; border-top-width: 0; padding-top: 1dpx; background: var(--system24-border);
+}
+#member-list-aside::before, #friends-tab-panel::before, #friends-active-now::before,
+#thread-header::before, #forum-page::before, #sidebar-nav::before, #user-panels::before,
+#chat-messages-document::before, #composer-scroller::before {
+  content: ""; position: absolute; inset: 1dpx 0 0 0; height: auto; border-width: 0; background: var(--system24-bg-4);
+}
+#user-panels:hover, #composer-scroller:hover { background: var(--system24-accent-2); }
+#composer-scroller::after {
+  opacity: var(--param-labels);
+  position: absolute; top: -8px; left: 7px; padding: 0 4px; background: var(--system24-bg-4);
+  font-family: "DM Mono"; font-size: 16px; font-weight: 500; line-height: 16px;
+}
+#composer-scroller::after { content: "input"; }
+#composer-area::after, #chat-pane::after { content: ""; padding: 0; width: 0; height: 0; }
+
+/* The small account panel sits below channels, leaving the full height for servers. */
+#rail-nav { background: var(--background-base-lowest); padding-bottom: 0; position: absolute; inset: 0 auto -65px -5px; height: auto; overflow: visible; }
+#rail-nav > #rail { position: absolute; inset: 7px 0 0 0; height: auto; width: auto; border-width: 1dpx; }
+#sidebar-nav { top: 6px; bottom: 70px; left: 1px; right: 0; overflow: visible; }
+#sidebar-nav::after, #user-panels::after { top: -8px; }
+#sidebar-nav > #channels { margin: 0; padding-bottom: 0; bottom: 0; }
+/* The thin strip between channel rows intercepts sidebar hover. */
+#channel-list-box #*reveal > #el > #el:first-child { height: 0; }
+#sidebar-nav > #channels > div, #channel-list-drop::before, #guild-header-row::after { border-width: 0; }
+#channel-list-drop::before, #guild-header-row::after { width: 0; height: 0; }
+#user-panels-host { left: 74px; padding-right: 58px; }
+#user-panels { left: 0; width: auto; }
+#user-panels > div, #user-panels > div[id]:not(#account-row) > div { margin-right: 0; }
+#account-row { min-height: 52.5px; height: 52.5px; margin: 1dpx; padding: 0 5px; gap: 0; }
+#account-trigger { min-width: 50px; padding: 0; }
+
+#chat-pane > div:nth-child(2), #composer-area > div:not([id]):not(:nth-child(3)) { border-width: 0; }
+#chat-messages-document, #composer-scroller, #composer-area, #composer-area > div { overflow: visible; }
+#dm-profile-aside { border-width: 1dpx; }
+#app-body > div > div:not([id]) > div:not([id]):nth-child(1) { margin-left: 11px; }
+#side-panel-members { margin-right: 12px; }
+#member-list-aside { position: absolute; inset: -5px 0 7px -1px; height: auto; margin: 0; }
+#chat-messages-section { overflow: hidden; }
+#account-row > div:not(#account-trigger) { gap: 1px; }
+#account-input-pair, #account-output-pair { gap: 0; }
+#mute-button, #deafen-button { width: 34px; }
+#mute-chevron, #deafen-chevron { width: 18px; }
+#sidebar-nav > #channels > #dm-list-box { top: 0; }
+
+#user-settings-sidebar-landmark, #user-settings-sidebar { background: var(--system24-bg-3); }
+#user-settings-search > div { background: var(--system24-bg-4); border: 1dpx solid var(--system24-border); }
+
+/* Lift chat clear of the native bottom fade. */
+#chat-messages-document { position: relative; top: -18px; padding: 10px 0 1dpx; }
+#chat-pane > div:nth-child(2) { padding-top: 20px; }
+#chat-pane > div:nth-child(3) { margin-top: -5px; }
+#composer-scroller { padding-block: 0; border-bottom-width: 0; }
+#composer-scroller::before { bottom: 1dpx; }
+
+/* GPUI can keep the last text color after a fast window exit. Fade a fixed-color copy with the border. */
+#member-list-aside, #member-list-aside:hover, #sidebar-nav, #chat-messages-document { background: transparent; }
+#member-list-aside, #sidebar-nav, #chat-messages-document { border-color: var(--system24-border); }
+#member-list-aside:hover, #sidebar-nav:hover, #chat-messages-document:hover { border-color: var(--system24-accent-2); }
+
+#workspace > #app-title::before, #title-bar #app-title::after,
+#sidebar-nav::before, #channels-heading::after, #sidebar-nav > #dm-header::after,
+#chat-pane::before, #chat-heading::after, #side-panel-members::after, #member-list-heading::after {
+  position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--system24-bg-4);
+  font-family: "DM Mono"; font-size: 16px; font-weight: 500; line-height: 16px; opacity: var(--param-labels);
+}
+#workspace > #app-title::before, #sidebar-nav::before, #chat-pane::before, #side-panel-members::after { color: var(--param-text_5); }
+#title-bar #app-title::after, #channels-heading::after, #chat-heading::after, #member-list-heading::after { color: var(--system24-accent-2); }
+#title-bar #app-title, #channels-heading, #chat-heading, #member-list-heading {
+  position: absolute; width: auto; height: auto; overflow: visible; opacity: 0;
+}
+#title-bar #app-title:hover, #channels-heading:hover, #chat-heading:hover, #member-list-heading:hover { opacity: 1; }
+#title-bar #app-title::before, #channels-heading::before, #chat-heading::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 1dpx; background: var(--system24-accent-2);
+}
+#rail-nav::before, #rail-nav::after, #chat-messages-document::before, #chat-messages-document::after,
+#sidebar-nav::after, #guild-header-row::after, #sidebar-nav > #dm-header::before {
+  content: ""; position: absolute; height: 1dpx; padding: 0; background: var(--system24-border); opacity: 1;
+}
+
+/* shortcut: the title and guild header are short, so match the two hover areas to the current window and zoom. */
+#title-bar #app-title { inset: -1dpx auto auto -379px; width: 68px; height: 1265px; }
+/* The app-title view also holds the active server's icon and name; hide them so the hover label stands alone. */
+#title-bar #app-title > div, #title-bar #app-title > node { display: none; }
+#workspace > #app-title::before, #title-bar #app-title::after { content: "nav"; }
+#workspace > #app-title::before { top: -10px; left: -371px; }
+#rail-nav, #rail-nav > #rail { background: transparent; }
+#rail-nav > #rail { border-top-width: 0; padding-top: 13.25px; }
+#rail-nav::before { top: 7px; left: 0; width: 8px; }
+#rail-nav::after { top: 7px; left: 45px; right: 0; }
+#channels-heading { inset: 0 0 auto 0; height: 1195px; }
+#sidebar-nav::before, #channels-heading::after, #sidebar-nav > #dm-header::after { content: "channels"; inset: -8px auto auto 6px; }
+#sidebar-nav::after { inset: 0 0 auto 91px; }
+#channels-heading::before { top: -1px; }
+#guild-header-row::after, #sidebar-nav > #dm-header::before { inset: -1px auto auto 0; width: 6px; }
+
+#chat-heading { inset: 0 0 70px; }
+#chat-pane::before, #chat-heading::after { content: "chat"; }
+#chat-pane > div:nth-child(2) { background: transparent; }
+#chat-messages-document::before { inset: 0 auto auto 0; width: 7px; }
+#chat-messages-document::after { inset: 0 0 auto 53px; }
+
+#member-list-aside::before { height: 0; }
+#member-list-aside::after { opacity: 0; }
+#side-panel-members { position: relative; left: 11px; top: 2px; overflow: visible; background: var(--system24-border); }
+#side-panel-members:hover { background: var(--system24-accent-2); }
+#side-panel-members::before { content: ""; position: absolute; inset: 1dpx 0 0; background: var(--system24-bg-4); }
+#member-list-heading { inset: 0; }
+#side-panel-members::after, #member-list-heading::after { content: "members"; }
+#member-list-heading::after { top: -7px; left: 6px; }
+#channel-header-title-prefix, #channel-header-title-before {
+  position: absolute; inset: -13px auto auto -46px; width: 1995px; height: 51px; opacity: 0; overflow: visible;
+}
+#channel-header-title-before { top: -15px; left: -18.75px; }
+#channel-header-title-prefix:hover, #channel-header-title-before:hover { opacity: 1; }
+#channel-header-title-prefix::after, #channel-header-title-before::after { content: "channel"; position: absolute; top: -8px; left: 9.25px; padding: 0 4px; background: var(--system24-bg-4); color: var(--system24-accent-2); font-family: "DM Mono"; font-size: 16px; font-weight: 500; line-height: 16px; opacity: var(--param-labels); }
+#channel-header > div:nth-child(2) { overflow: visible; }
+#channel-header::after { opacity: 0; }
+#channel-header::before { content: "channel"; position: absolute; inset: -8px auto auto 6px; height: auto; padding: 0 4px; background: var(--system24-bg-4); color: var(--param-text_5); font-family: "DM Mono"; font-size: 16px; font-weight: 500; line-height: 16px; opacity: var(--param-labels); }
