@@ -365,7 +365,7 @@
 #friends-active-now,
 #dm-profile-aside,
 #channel-header,
-#friends-header {
+#friends-main > #el {
   background: var(--system24-bg-4);
   border: 2px solid var(--system24-border);
   border-radius: 0;
@@ -376,7 +376,7 @@
 }
 
 /* The outline of a panel with a label (the channel list is drawn on its own, below). GPUI paints a border over its element's children, and a label is one of them, so a real top border would run through the text. Here the outline is the panel's own background in the border color, showing under a clear border and above a first child that fills the rest, and the label cuts it. */
-#friends-header,
+#friends-main > #el,
 #friends-tab-panel,
 #friends-active-now,
 #channel-header,
@@ -388,7 +388,7 @@
   border-top-width: 0;
   padding-top: 2px;
 }
-#friends-header::before,
+#friends-main > #el::before,
 #friends-tab-panel::before,
 #friends-active-now::before,
 #channel-header::before,
@@ -400,7 +400,7 @@
   inset: 2px 0 0 0;
   background: var(--system24-bg-4);
 }
-#friends-header:hover,
+#friends-main > #el:hover,
 #friends-tab-panel:hover,
 #friends-active-now:hover,
 #channel-header:hover,
@@ -497,14 +497,15 @@
 
 /* Friends page: header, people column and Active Now as panels. */
 #friends-main, #friends-main > div:nth-child(2) { background: transparent; }
-/* The Friends header sits lower than the channel header by the content's top margin; this lines them up. */
-#friends-header { height: 49px; margin-top: -7px; margin-bottom: 12px; }
+/* The Friends header sits lower than the channel header by the content's top margin; this lines them up. `el` is the header: its only ID since 2.0.101652. It takes no margin. */
+#friends-main { gap: 12px; margin-top: -7px; }
+#friends-main > div:nth-child(2) { margin-bottom: -7px; }
 #friends-active-now { margin-left: 12px; }
 
 /* Panel labels: system24's names on the panels' top borders, each on a patch of the background that cuts the line. A label is the last child of a container with an ID and stands 8px above and 8px right of the panel's corner: `left` counts from inside the side border, where the panel has one. They are a setting (`@param`). The server rail has none: the window's traffic lights sit on that corner. */
 #sidebar-nav::after,
 #user-panels::after,
-#friends-header::after,
+#friends-main > #el::after,
 #friends-tab-panel::after,
 #friends-active-now::after,
 #channel-header::after,
@@ -526,7 +527,7 @@
   line-height: 16px;
 }
 #sidebar-nav::after,
-#friends-header::after,
+#friends-main > #el::after,
 #friends-tab-panel::after,
 #friends-active-now::after,
 #channel-header::after,
@@ -535,7 +536,7 @@
 #thread-header::after { left: 6px; }
 #sidebar-nav::after { content: "channels"; top: 0; }
 #user-panels::after { content: "user"; top: -10px; left: 6px; }
-#friends-header::after { content: "friends"; }
+#friends-main > #el::after { content: "friends"; }
 #friends-tab-panel::after { content: "list"; }
 #friends-active-now::after { content: "activity"; }
 #channel-header::after { content: "channel"; }
@@ -553,8 +554,9 @@
 #member-app-tag svg, #dm-official svg { color: var(--system24-text-0); }
 
 /* New-messages bar: a full-width accent strip 8px below the top of the chat, as in system24. */
-/* The banner over the server a newcomer must finish joining ("You must complete a few more steps…"): a panel with the 12px gap under it, its left edge in line with the channel list's (which stands that far into its slot). Its container has no place or ID, so the rule names the component that renders it. */
-PendingGuildMemberNotice > div { border: 2px solid var(--system24-border); margin-bottom: 12px; margin-left: 7.5px; width: auto; flex-shrink: 1; min-width: 0; }
+/* The banner over the server a newcomer must finish joining ("You must complete a few more steps…"): a panel with the 12px gap under it, its left edge in line with the channel list's (which stands that far into its slot). Since 2.0.101652 its only ID is `el`, in a slot of fixed height that ignores its margins, so it is stretched inside the slot, and the gap is on the box that stacks the slot over the page, which starts 7px down itself. */
+#app-body > * > #el { border: 2px solid var(--system24-border); position: absolute; inset: 0 0 0 7.5px; width: auto; height: auto; }
+#app-body > node { row-gap: 5px; }
 
 #new-messages-bar-controls { top: 8px; }
 #new-messages-bar-controls::box { background: var(--system24-accent-3); border-radius: 0; }
