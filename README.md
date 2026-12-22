@@ -18,6 +18,10 @@ a customizable, tui-style discord theme. inspired by [spicetify text theme](http
 
 add `https://refact0r.github.io/system24/build/system24.css` to your theme import links. you will need to copy the theme variables to your quickcss in order to customize the theme.
 
+### discord phoenix (sunbird)
+
+there is a separate version for discord phoenix, discord's native desktop client, through [sunbird](https://github.com/sunbird-tools/sunbird). see [`phoenix`](phoenix) for install steps and supported versions.
+
 ## flavors
 
 flavors are preset customizations for system24.
