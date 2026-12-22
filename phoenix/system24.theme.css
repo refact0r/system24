@@ -554,9 +554,8 @@
 #member-app-tag svg, #dm-official svg { color: var(--system24-text-0); }
 
 /* New-messages bar: a full-width accent strip 8px below the top of the chat, as in system24. */
-/* The banner over the server a newcomer must finish joining ("You must complete a few more steps…"): a panel with the 12px gap under it, its left edge in line with the channel list's (which stands that far into its slot). Since 2.0.101652 its only ID is `el`, in a slot of fixed height that ignores its margins, so it is stretched inside the slot, and the gap is on the box that stacks the slot over the page, which starts 7px down itself. */
+/* The banner over the server a newcomer must finish joining ("You must complete a few more steps…"): a panel, its left edge in line with the channel list's (which stands that far into its slot). Since 2.0.101652 its only ID is `el`, in a slot of fixed height that ignores its margins, so it is stretched inside the slot. No gap under it: one on the box that stacks the slot over the page stays when there is no banner. */
 #app-body > * > #el { border: 2px solid var(--system24-border); position: absolute; inset: 0 0 0 7.5px; width: auto; height: auto; }
-#app-body > node { row-gap: 5px; }
 
 #new-messages-bar-controls { top: 8px; }
 #new-messages-bar-controls::box { background: var(--system24-accent-3); border-radius: 0; }
